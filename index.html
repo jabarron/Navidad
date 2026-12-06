@@ -50,7 +50,6 @@
   .wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 16px 80px; }
 
   header.top { text-align: center; color: #fff; padding: 40px 8px 22px; }
-  header.top .stars { letter-spacing: .5em; color: var(--gold); font-size: .85rem; }
   header.top h1 {
     margin: 6px 0 4px; font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.05;
     font-weight: 800; letter-spacing: -.02em;
@@ -186,7 +185,6 @@
   dialog.photo button { margin: 12px auto 0; display: flex; }
 
   .loading { color: #fff; text-align: center; padding: 30px; opacity: .9; }
-  footer { color: rgba(255,255,255,.7); text-align: center; font-size: .85rem; margin-top: 30px; }
 
   @media (max-width: 420px) {
     :root { font-size: 17px; }
@@ -198,7 +196,6 @@
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="stars">★ ★ ★</div>
     <h1 id="title">Intercambio Navideño <span class="year"></span></h1>
     <p>Busca tu nombre y escribe lo que te gustaría recibir 🎁</p>
   </header>
@@ -207,14 +204,13 @@
 
   <form class="add-person" id="addPerson" autocomplete="off">
     <label for="newName">➕ Agregar a una persona</label>
-    <input type="text" id="newName" maxlength="60" placeholder="Nombre (ej. Tía Rosa)">
+    <input type="text" id="newName" maxlength="60" placeholder="Nombre (ej. Nora)">
     <button class="btn-primary" type="submit">Agregar</button>
   </form>
 
   <nav class="jump" id="jump" aria-label="Ir a una persona"></nav>
   <main class="grid" id="grid"><div class="loading">Cargando…</div></main>
 
-  <footer>Hecho con cariño para la familia 🎄</footer>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -400,7 +396,7 @@
   async function refresh() {
     try {
       data = await store.load();
-      if (hasUnsavedTyping()) { pendingRefresh = true; return; }
+      if (hasUnsavedTyping() || pointerDown) { pendingRefresh = true; setTimeout(flushPending, 400); return; }
       pendingRefresh = false;
       render();
       setBanner(null);
@@ -409,7 +405,18 @@
       setBanner("No se pudo cargar la lista. Revisa tu conexión e intenta de nuevo.", true);
     }
   }
-  document.addEventListener("focusout", () => setTimeout(() => { if (pendingRefresh && !hasUnsavedTyping()) { pendingRefresh = false; render(); } }, 50));
+  // Aplica las actualizaciones en espera solo cuando nadie está tocando/escribiendo,
+  // para no redibujar un botón entre el toque y el clic.
+  let pointerDown = false, lastPointer = 0;
+  document.addEventListener("pointerdown", () => { pointerDown = true; lastPointer = Date.now(); }, true);
+  document.addEventListener("pointerup", () => { pointerDown = false; lastPointer = Date.now(); }, true);
+  document.addEventListener("pointercancel", () => { pointerDown = false; lastPointer = Date.now(); }, true);
+  function flushPending() {
+    if (!pendingRefresh || hasUnsavedTyping()) return;
+    if (pointerDown || Date.now() - lastPointer < 700) { setTimeout(flushPending, 400); return; }
+    pendingRefresh = false; render();
+  }
+  document.addEventListener("focusout", () => setTimeout(flushPending, 400));
 
   function setBanner(msg, isError) {
     const b = $("#banner"); b.replaceChildren();
@@ -432,7 +439,7 @@
 
     if (!people.length) {
       grid.replaceChildren(h("div", { class: "card", style: "--accent:" + PALETTE[0] },
-        h("div", { class: "empty", style: "padding:28px" }, "Todavía no hay nadie. Agrega el primer nombre arriba ☝️")));
+        h("div", { class: "empty", style: "padding:28px" }, "Todavía no hay nadie. Agrega el primer nombre arriba.")));
       return;
     }
     grid.replaceChildren(...people.map(renderCard));
@@ -450,11 +457,11 @@
       h("div", { class: "who" },
         h("h2", null, p.name),
         h("div", { class: "count" }, n === 0 ? "Sin deseos todavía" : n === 1 ? "1 deseo" : `${n} deseos`)),
-      isEditing ? null : h("button", { class: "edit-btn", type: "button", onclick: () => { editing.add(p.id); render(); } }, "✏️ Editar"));
+      isEditing ? null : h("button", { class: "edit-btn", type: "button", onclick: () => { editing.add(p.id); render(); } }, "Editar"));
 
-    const list = n
+    const list = (n || isEditing)
       ? h("ul", { class: "wishes" }, wishes.map((w) => renderWish(w, isEditing)))
-      : h("div", { class: "empty" }, isEditing ? "Agrega tu primer deseo abajo 👇" : "Todavía no hay deseos. Toca ✏️ Editar para agregar.");
+      : h("div", { class: "empty" }, "Todavía no hay deseos. Toca Editar para agregar.");
 
     return h("article", { class: "card", id: "p-" + p.id, style: "--accent:" + color },
       head, list, isEditing ? renderEditZone(p, wishes) : h("div", { style: "height:10px" }));
@@ -504,7 +511,7 @@
 
     const linkIn = h("input", { type: "text", inputmode: "url", autocapitalize: "off", autocorrect: "off", spellcheck: "false", placeholder: "Pega aquí el link (opcional)", maxlength: "2000" });
     linkIn.value = d.link; linkIn.addEventListener("input", () => (d.link = linkIn.value));
-    const descIn = h("textarea", { placeholder: "Descripción: qué es, talla, color… (opcional)", maxlength: "500" });
+    const descIn = h("textarea", { placeholder: "Descripción (ej. talla, color, etc.)", maxlength: "500" });
     descIn.value = d.description; descIn.addEventListener("input", () => (d.description = descIn.value));
 
     const preview = h("div", { class: "preview" });
@@ -548,7 +555,6 @@
       }
     } },
       h("h3", null, "Agregar un deseo"),
-      h("p", { class: "hint" }, "Puedes poner link, descripción, foto, o solo una de las tres."),
       linkIn, descIn,
       h("div", { class: "file-pick btn btn-soft" }, "📷 Agregar foto", fileIn),
       preview, saveBtn);
