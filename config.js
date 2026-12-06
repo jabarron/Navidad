@@ -3,7 +3,7 @@
 // Mientras estos valores digan "PEGA_AQUI", la página funciona en modo demostración
 // (los datos se guardan solo en tu navegador).
 window.NAVIDAD_CONFIG = {
-  supabaseUrl: "PEGA_AQUI_LA_URL",
-  supabaseAnonKey: "PEGA_AQUI_LA_ANON_KEY",
+  supabaseUrl: "https://eekkdtxwyepawvwojdsp.supabase.co",
+  supabaseAnonKey: "sb_publishable_FWPJIwCBU-SrKlAESu0yrw_VnJn7-gt",
   titulo: "Intercambio Navideño"
 };
