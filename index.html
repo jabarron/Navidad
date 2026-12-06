@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#9b1028">
+<title>Intercambio Navideño</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<style>
+  :root {
+    --red-900: #5e0716;
+    --red-800: #7d0b1f;
+    --red-700: #9b1028;
+    --red-600: #c0182f;
+    --red-500: #e0243c;
+    --cream: #fff8f1;
+    --ink: #2a1418;
+    --ink-soft: #6b5559;
+    --line: #eedfe0;
+    --gold: #e8b64c;
+    --ok: #1b7f5a;
+    --radius: 18px;
+    --shadow: 0 10px 30px rgba(60, 0, 12, .25), 0 2px 6px rgba(60, 0, 12, .15);
+    font-size: 18px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  html { background: var(--red-900); }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--ink);
+    background:
+      radial-gradient(1200px 600px at 10% -10%, #d7263d 0%, transparent 60%),
+      radial-gradient(900px 500px at 110% 10%, #b01530 0%, transparent 55%),
+      linear-gradient(180deg, var(--red-700) 0%, var(--red-800) 55%, var(--red-900) 100%);
+    min-height: 100vh;
+    line-height: 1.45;
+  }
+  /* nieve suave */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0; opacity: .5;
+    background-image:
+      radial-gradient(2px 2px at 20px 30px, #fff, transparent),
+      radial-gradient(1.5px 1.5px at 120px 80px, #fff, transparent),
+      radial-gradient(2.5px 2.5px at 200px 150px, rgba(255,255,255,.8), transparent),
+      radial-gradient(1.5px 1.5px at 60px 190px, #fff, transparent),
+      radial-gradient(2px 2px at 260px 40px, rgba(255,255,255,.7), transparent);
+    background-size: 300px 220px;
+  }
+  .wrap { position: relative; z-index: 1; max-width: 1180px; margin: 0 auto; padding: 0 16px 80px; }
+
+  header.top { text-align: center; color: #fff; padding: 40px 8px 22px; }
+  header.top .stars { letter-spacing: .5em; color: var(--gold); font-size: .85rem; }
+  header.top h1 {
+    margin: 6px 0 4px; font-size: clamp(2rem, 6vw, 3.2rem); line-height: 1.05;
+    font-weight: 800; letter-spacing: -.02em;
+  }
+  header.top h1 .year { color: var(--gold); }
+  header.top p { margin: 0; opacity: .9; font-size: 1.05rem; }
+
+  .banner {
+    background: #fff3cd; color: #5c4400; border-radius: 12px; padding: 10px 14px;
+    margin: 0 auto 16px; max-width: 720px; font-size: .9rem; text-align: center;
+  }
+  .banner.error { background: #ffe1e1; color: #7a0010; }
+
+  /* agregar persona */
+  .add-person {
+    background: var(--cream); border-radius: var(--radius); box-shadow: var(--shadow);
+    max-width: 720px; margin: 0 auto 18px; padding: 16px; display: flex; gap: 10px; flex-wrap: wrap;
+  }
+  .add-person label { width: 100%; font-weight: 700; font-size: 1rem; }
+  .add-person input { flex: 1 1 220px; }
+
+  input[type=text], input[type=url], textarea {
+    font: inherit; font-size: 1rem; color: var(--ink); width: 100%;
+    border: 2px solid var(--line); border-radius: 12px; padding: 12px 14px; background: #fff;
+    outline: none; transition: border-color .15s;
+  }
+  input:focus, textarea:focus { border-color: var(--red-500); }
+  textarea { resize: vertical; min-height: 70px; }
+
+  button, .btn {
+    font: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; border: 0;
+    border-radius: 12px; padding: 12px 18px; min-height: 48px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; transition: transform .05s, filter .15s, background .15s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button:active, .btn:active { transform: scale(.97); }
+  button:disabled { opacity: .55; cursor: default; }
+  .btn-primary { background: var(--red-600); color: #fff; }
+  .btn-primary:hover { filter: brightness(1.08); }
+  .btn-soft { background: #f6e9ea; color: var(--red-800); }
+  .btn-soft:hover { background: #f0dcde; }
+  .btn-ghost { background: transparent; color: var(--ink-soft); border: 2px solid var(--line); }
+  .btn-danger { background: #fff; color: #b00020; border: 2px solid #f1c4c9; }
+  .btn-ok { background: var(--ok); color: #fff; }
+  .btn-sm { min-height: 40px; padding: 8px 12px; font-size: .9rem; border-radius: 10px; }
+
+  /* atajos de nombres */
+  .jump { display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 14px; margin: 0 auto; max-width: 1180px; scrollbar-width: none; }
+  .jump::-webkit-scrollbar { display: none; }
+  .jump a {
+    flex: none; color: #fff; text-decoration: none; font-weight: 600; font-size: .95rem;
+    background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25);
+    padding: 8px 14px; border-radius: 999px; white-space: nowrap;
+  }
+  .jump a:hover { background: rgba(255,255,255,.24); }
+
+  /* tarjetas */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; align-items: start; }
+  .card {
+    background: var(--cream); border-radius: var(--radius); box-shadow: var(--shadow);
+    overflow: hidden; scroll-margin-top: 16px;
+  }
+  .card-head {
+    background: var(--accent); color: #fff; padding: 16px 16px 14px;
+    display: flex; align-items: center; gap: 12px; position: relative;
+  }
+  .card-head::after { /* listón */
+    content: ""; position: absolute; left: 0; right: 0; bottom: -6px; height: 6px;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,.55) 0 10px, transparent 10px 20px);
+    opacity: .5;
+  }
+  .avatar {
+    width: 46px; height: 46px; border-radius: 50%; flex: none;
+    background: rgba(255,255,255,.22); display: grid; place-items: center;
+    font-weight: 800; font-size: 1.3rem; border: 2px solid rgba(255,255,255,.5);
+  }
+  .card-head h2 { margin: 0; font-size: 1.35rem; line-height: 1.15; word-break: break-word; }
+  .card-head .count { font-size: .85rem; opacity: .9; }
+  .card-head .who { flex: 1; min-width: 0; }
+  .card-head .edit-btn { background: rgba(255,255,255,.95); color: var(--accent); min-height: 44px; padding: 8px 14px; }
+
+  .wishes { list-style: none; margin: 0; padding: 14px 14px 4px; display: grid; gap: 12px; }
+  .empty { color: var(--ink-soft); text-align: center; padding: 18px 8px 14px; font-size: .95rem; }
+  .wish {
+    background: #fff; border: 2px solid var(--line); border-radius: 14px; padding: 12px;
+    display: grid; gap: 10px;
+  }
+  .wish .row { display: flex; gap: 12px; align-items: flex-start; }
+  .wish .thumb {
+    width: 84px; height: 84px; border-radius: 10px; object-fit: cover; flex: none;
+    background: #f4eeee; cursor: zoom-in; border: 1px solid var(--line);
+  }
+  .wish .desc { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 1rem; }
+  .wish .host { color: var(--ink-soft); font-size: .85rem; word-break: break-all; }
+  .wish .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+  .wish .actions > * { flex: 1 1 auto; }
+  .wish.bought { background: #f3f7f4; border-color: #cfe5d8; }
+  .wish.bought .desc, .wish.bought .host { text-decoration: line-through; color: #7d8b83; }
+  .wish.bought .thumb { filter: grayscale(.8); opacity: .7; }
+  .bought-tag {
+    display: inline-flex; align-items: center; gap: 6px; font-weight: 800; color: var(--ok);
+    background: #dff1e7; border-radius: 999px; padding: 4px 12px; font-size: .9rem; width: fit-content;
+  }
+
+  /* modo editar */
+  .edit-zone { padding: 6px 14px 16px; display: grid; gap: 14px; }
+  .box { border: 2px dashed #e6cfd2; border-radius: 14px; padding: 14px; display: grid; gap: 10px; background: #fffdfb; }
+  .box h3 { margin: 0; font-size: 1.05rem; }
+  .box .hint { margin: -4px 0 0; color: var(--ink-soft); font-size: .85rem; }
+  .file-pick { position: relative; }
+  .file-pick input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .preview { display: flex; align-items: center; gap: 10px; }
+  .preview img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; }
+  .done-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .done-row > * { flex: 1 1 auto; }
+
+  /* toast + diálogos */
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(120px);
+    background: #1f1215; color: #fff; padding: 14px 20px; border-radius: 14px; font-weight: 600;
+    box-shadow: var(--shadow); transition: transform .25s; z-index: 50; max-width: 90vw; text-align: center;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  dialog { border: 0; border-radius: 20px; padding: 0; box-shadow: var(--shadow); max-width: min(420px, 92vw); width: 100%; }
+  dialog::backdrop { background: rgba(30, 0, 6, .55); }
+  .dlg { padding: 22px; display: grid; gap: 14px; }
+  .dlg p { margin: 0; font-size: 1.1rem; }
+  .dlg .btns { display: flex; gap: 10px; }
+  .dlg .btns button { flex: 1; }
+  dialog.photo { max-width: 94vw; width: auto; background: transparent; box-shadow: none; }
+  dialog.photo img { max-width: 94vw; max-height: 82vh; border-radius: 14px; display: block; }
+  dialog.photo button { margin: 12px auto 0; display: flex; }
+
+  .loading { color: #fff; text-align: center; padding: 30px; opacity: .9; }
+  footer { color: rgba(255,255,255,.7); text-align: center; font-size: .85rem; margin-top: 30px; }
+
+  @media (max-width: 420px) {
+    :root { font-size: 17px; }
+    .grid { grid-template-columns: 1fr; }
+    header.top { padding-top: 28px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="stars">★ ★ ★</div>
+    <h1 id="title">Intercambio Navideño <span class="year"></span></h1>
+    <p>Busca tu nombre y escribe lo que te gustaría recibir 🎁</p>
+  </header>
+
+  <div id="banner"></div>
+
+  <form class="add-person" id="addPerson" autocomplete="off">
+    <label for="newName">➕ Agregar a una persona</label>
+    <input type="text" id="newName" maxlength="60" placeholder="Nombre (ej. Tía Rosa)">
+    <button class="btn-primary" type="submit">Agregar</button>
+  </form>
+
+  <nav class="jump" id="jump" aria-label="Ir a una persona"></nav>
+  <main class="grid" id="grid"><div class="loading">Cargando…</div></main>
+
+  <footer>Hecho con cariño para la familia 🎄</footer>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<dialog id="confirmDlg"><div class="dlg"><p id="confirmMsg"></p><div class="btns">
+  <button class="btn-ghost" value="no" id="confirmNo">Cancelar</button>
+  <button class="btn-primary" value="yes" id="confirmYes">Sí</button>
+</div></div></dialog>
+<dialog id="photoDlg" class="photo"><img id="photoBig" alt="Foto del regalo"><button class="btn-soft" id="photoClose">Cerrar</button></dialog>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(() => {
+  "use strict";
+
+  const CFG = window.NAVIDAD_CONFIG || {};
+  const PALETTE = ["#d7263d", "#1b7f5a", "#c0862b", "#c2185b", "#284b8c", "#7b1e3a", "#2a8f84", "#d9572b"];
+  const BUCKET = "fotos";
+
+  // ---------- utilidades ----------
+  const $ = (s) => document.querySelector(s);
+  function h(tag, attrs, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (v == null || v === false) continue;
+      if (k === "class") el.className = v;
+      else if (k === "style") el.setAttribute("style", v);
+      else if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+      else el.setAttribute(k, v === true ? "" : v);
+    }
+    for (const kid of kids.flat()) {
+      if (kid == null || kid === false) continue;
+      el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    }
+    return el;
+  }
+  const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2));
+
+  function normalizeLink(raw) {
+    let s = (raw || "").trim();
+    if (!s) return null;
+    if (!/^https?:\/\//i.test(s)) s = "https://" + s.replace(/^\/+/, "");
+    try {
+      const u = new URL(s);
+      if (u.protocol !== "https:" && u.protocol !== "http:") return null;
+      if (!u.hostname.includes(".")) return null;
+      return u.href;
+    } catch { return null; }
+  }
+  function safeHref(s) {
+    try { const u = new URL(s); return (u.protocol === "https:" || u.protocol === "http:") ? u.href : null; }
+    catch { return null; }
+  }
+  const hostOf = (s) => { try { return new URL(s).hostname.replace(/^www\./, ""); } catch { return ""; } };
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+  function confirmBox(msg, yesLabel = "Sí", danger = false) {
+    const dlg = $("#confirmDlg");
+    $("#confirmMsg").textContent = msg;
+    const yes = $("#confirmYes");
+    yes.textContent = yesLabel;
+    yes.className = danger ? "btn-danger" : "btn-primary";
+    return new Promise((resolve) => {
+      const done = (v) => { dlg.close(); yes.onclick = no.onclick = null; resolve(v); };
+      const no = $("#confirmNo");
+      yes.onclick = () => done(true);
+      no.onclick = () => done(false);
+      dlg.oncancel = () => done(false);
+      dlg.showModal();
+    });
+  }
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+      const ta = h("textarea", { style: "position:fixed;opacity:0" }); ta.value = text;
+      document.body.append(ta); ta.select();
+      let ok = false; try { ok = document.execCommand("copy"); } catch {}
+      ta.remove(); return ok;
+    }
+  }
+  // Reduce la foto antes de subirla (más rápido y ocupa menos)
+  async function shrinkImage(file, max = 1280) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+      const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * scale); c.height = Math.round(img.naturalHeight * scale);
+      const ctx = c.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      return await new Promise((res) => c.toBlob(res, "image/jpeg", 0.82));
+    } finally { URL.revokeObjectURL(url); }
+  }
+
+  // ---------- capa de datos ----------
+  const configured = CFG.supabaseUrl && CFG.supabaseAnonKey &&
+    !/PEGA_AQUI/.test(CFG.supabaseUrl + CFG.supabaseAnonKey);
+
+  function supabaseStore() {
+    const sb = window.supabase.createClient(CFG.supabaseUrl, CFG.supabaseAnonKey);
+    const chk = ({ error, data }) => { if (error) throw error; return data; };
+    return {
+      async load() {
+        const [p, w] = await Promise.all([
+          sb.from("people").select("*").order("created_at"),
+          sb.from("wishes").select("*").order("created_at"),
+        ]);
+        return { people: chk(p), wishes: chk(w) };
+      },
+      async addPerson(name, color_index) { chk(await sb.from("people").insert({ name, color_index })); },
+      async renamePerson(id, name) { chk(await sb.from("people").update({ name }).eq("id", id)); },
+      async deletePerson(id, photoPaths) {
+        if (photoPaths.length) await sb.storage.from(BUCKET).remove(photoPaths);
+        chk(await sb.from("people").delete().eq("id", id));
+      },
+      async addWish(person_id, { link, description, blob }) {
+        let photo_path = null;
+        if (blob) {
+          photo_path = `${person_id}/${uid()}.jpg`;
+          chk(await sb.storage.from(BUCKET).upload(photo_path, blob, { contentType: "image/jpeg" }));
+        }
+        chk(await sb.from("wishes").insert({ person_id, link, description, photo_path }));
+      },
+      async deleteWish(w) {
+        if (w.photo_path) await sb.storage.from(BUCKET).remove([w.photo_path]);
+        chk(await sb.from("wishes").delete().eq("id", w.id));
+      },
+      async setBought(id, bought) { chk(await sb.from("wishes").update({ bought }).eq("id", id)); },
+      photoUrl(path) { return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl; },
+      subscribe(cb) {
+        sb.channel("navidad")
+          .on("postgres_changes", { event: "*", schema: "public", table: "people" }, cb)
+          .on("postgres_changes", { event: "*", schema: "public", table: "wishes" }, cb)
+          .subscribe();
+      },
+    };
+  }
+
+  // Modo demostración: guarda en este navegador (para probar antes de conectar Supabase)
+  function demoStore() {
+    const KEY = "navidad-demo-v1";
+    const read = () => { try { return JSON.parse(localStorage.getItem(KEY)) || { people: [], wishes: [] }; } catch { return { people: [], wishes: [] }; } };
+    let mem = read();
+    const save = () => { try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch {} };
+    const now = () => new Date().toISOString();
+    const blobToDataUrl = (b) => new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
+    return {
+      async load() { return JSON.parse(JSON.stringify(mem)); },
+      async addPerson(name, color_index) { mem.people.push({ id: uid(), name, color_index, created_at: now() }); save(); },
+      async renamePerson(id, name) { const p = mem.people.find((x) => x.id === id); if (p) p.name = name; save(); },
+      async deletePerson(id) { mem.people = mem.people.filter((x) => x.id !== id); mem.wishes = mem.wishes.filter((w) => w.person_id !== id); save(); },
+      async addWish(person_id, { link, description, blob }) {
+        const photo_path = blob ? await blobToDataUrl(blob) : null;
+        mem.wishes.push({ id: uid(), person_id, link, description, photo_path, bought: false, created_at: now() }); save();
+      },
+      async deleteWish(w) { mem.wishes = mem.wishes.filter((x) => x.id !== w.id); save(); },
+      async setBought(id, bought) { const w = mem.wishes.find((x) => x.id === id); if (w) w.bought = bought; save(); },
+      photoUrl(path) { return path; },
+      subscribe() {},
+    };
+  }
+
+  // ---------- estado ----------
+  let store;
+  let data = { people: [], wishes: [] };
+  const editing = new Set();          // personas en modo Editar
+  const drafts = new Map();           // borradores del formulario de cada persona
+  let pendingRefresh = false;
+
+  function draftFor(pid) {
+    if (!drafts.has(pid)) drafts.set(pid, { link: "", description: "", blob: null, preview: null });
+    return drafts.get(pid);
+  }
+  function hasUnsavedTyping() {
+    const a = document.activeElement;
+    return a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA") && a.closest(".card");
+  }
+
+  async function refresh() {
+    try {
+      data = await store.load();
+      if (hasUnsavedTyping()) { pendingRefresh = true; return; }
+      pendingRefresh = false;
+      render();
+      setBanner(null);
+    } catch (e) {
+      console.error(e);
+      setBanner("No se pudo cargar la lista. Revisa tu conexión e intenta de nuevo.", true);
+    }
+  }
+  document.addEventListener("focusout", () => setTimeout(() => { if (pendingRefresh && !hasUnsavedTyping()) { pendingRefresh = false; render(); } }, 50));
+
+  function setBanner(msg, isError) {
+    const b = $("#banner"); b.replaceChildren();
+    if (msg) b.append(h("div", { class: "banner" + (isError ? " error" : "") }, msg));
+  }
+
+  async function act(fn, okMsg) {
+    try { await fn(); if (okMsg) toast(okMsg); await refresh(); }
+    catch (e) { console.error(e); toast("Algo salió mal. Intenta otra vez."); }
+  }
+
+  // ---------- render ----------
+  const sortedPeople = () => [...data.people].sort((a, b) => a.name.localeCompare(b.name, "es", { sensitivity: "base" }));
+
+  function render() {
+    const people = sortedPeople();
+    const grid = $("#grid");
+    const jump = $("#jump");
+    jump.replaceChildren(...(people.length > 3 ? people.map((p) => h("a", { href: "#p-" + p.id }, p.name)) : []));
+
+    if (!people.length) {
+      grid.replaceChildren(h("div", { class: "card", style: "--accent:" + PALETTE[0] },
+        h("div", { class: "empty", style: "padding:28px" }, "Todavía no hay nadie. Agrega el primer nombre arriba ☝️")));
+      return;
+    }
+    grid.replaceChildren(...people.map(renderCard));
+  }
+
+  function renderCard(p) {
+    const color = PALETTE[((p.color_index % PALETTE.length) + PALETTE.length) % PALETTE.length];
+    const wishes = data.wishes.filter((w) => w.person_id === p.id)
+      .sort((a, b) => a.created_at.localeCompare(b.created_at));
+    const isEditing = editing.has(p.id);
+    const n = wishes.length;
+
+    const head = h("div", { class: "card-head" },
+      h("div", { class: "avatar", "aria-hidden": "true" }, (p.name.trim()[0] || "?").toUpperCase()),
+      h("div", { class: "who" },
+        h("h2", null, p.name),
+        h("div", { class: "count" }, n === 0 ? "Sin deseos todavía" : n === 1 ? "1 deseo" : `${n} deseos`)),
+      isEditing ? null : h("button", { class: "edit-btn", type: "button", onclick: () => { editing.add(p.id); render(); } }, "✏️ Editar"));
+
+    const list = n
+      ? h("ul", { class: "wishes" }, wishes.map((w) => renderWish(w, isEditing)))
+      : h("div", { class: "empty" }, isEditing ? "Agrega tu primer deseo abajo 👇" : "Todavía no hay deseos. Toca ✏️ Editar para agregar.");
+
+    return h("article", { class: "card", id: "p-" + p.id, style: "--accent:" + color },
+      head, list, isEditing ? renderEditZone(p, wishes) : h("div", { style: "height:10px" }));
+  }
+
+  function renderWish(w, isEditing) {
+    const href = w.link ? safeHref(w.link) : null;
+    const photo = w.photo_path ? store.photoUrl(w.photo_path) : null;
+
+    const text = h("div", { style: "flex:1;min-width:0;display:grid;gap:4px" },
+      w.bought ? h("span", { class: "bought-tag" }, "✓ Ya lo compraron") : null,
+      w.description ? h("p", { class: "desc" }, w.description) : null,
+      href ? h("span", { class: "host" }, "🔗 " + hostOf(href)) : null,
+      (!w.description && !href && !photo) ? h("p", { class: "desc" }, "(sin descripción)") : null);
+
+    const row = h("div", { class: "row" },
+      photo ? h("img", { class: "thumb", src: photo, alt: "Foto del regalo", loading: "lazy", onclick: () => openPhoto(photo) }) : null,
+      text);
+
+    const actions = h("div", { class: "actions" });
+    if (href) {
+      actions.append(
+        h("a", { class: "btn btn-soft btn-sm", href, target: "_blank", rel: "noopener noreferrer" }, "Abrir link"),
+        h("button", { class: "btn-soft btn-sm", type: "button", onclick: async () => toast((await copyText(href)) ? "Link copiado ✓" : "No se pudo copiar") }, "📋 Copiar link"));
+    }
+    if (w.bought) {
+      actions.append(h("button", { class: "btn-ghost btn-sm", type: "button", onclick: async () => {
+        if (await confirmBox("¿Desmarcar este regalo? Úsalo solo si se marcó por error.", "Sí, desmarcar"))
+          act(() => store.setBought(w.id, false), "Listo, ya está disponible otra vez");
+      } }, "↩︎ Desmarcar"));
+    } else {
+      actions.append(h("button", { class: "btn-ok btn-sm", type: "button", onclick: () =>
+        act(() => store.setBought(w.id, true), "Marcado como comprado 🎁") }, "✓ Ya lo compré"));
+    }
+    if (isEditing) {
+      actions.append(h("button", { class: "btn-danger btn-sm", type: "button", onclick: async () => {
+        if (await confirmBox("¿Quitar este deseo de la lista?", "Sí, quitar", true))
+          act(() => store.deleteWish(w), "Deseo quitado");
+      } }, "🗑️ Quitar"));
+    }
+
+    return h("li", { class: "wish" + (w.bought ? " bought" : "") }, row, actions);
+  }
+
+  function renderEditZone(p, wishes) {
+    const d = draftFor(p.id);
+
+    const linkIn = h("input", { type: "text", inputmode: "url", autocapitalize: "off", autocorrect: "off", spellcheck: "false", placeholder: "Pega aquí el link (opcional)", maxlength: "2000" });
+    linkIn.value = d.link; linkIn.addEventListener("input", () => (d.link = linkIn.value));
+    const descIn = h("textarea", { placeholder: "Descripción: qué es, talla, color… (opcional)", maxlength: "500" });
+    descIn.value = d.description; descIn.addEventListener("input", () => (d.description = descIn.value));
+
+    const preview = h("div", { class: "preview" });
+    const showPreview = () => {
+      preview.replaceChildren();
+      if (d.preview) preview.append(h("img", { src: d.preview, alt: "" }),
+        h("button", { class: "btn-ghost btn-sm", type: "button", onclick: () => { if (d.preview) URL.revokeObjectURL(d.preview); d.blob = null; d.preview = null; showPreview(); } }, "Quitar foto"));
+    };
+    showPreview();
+    const fileIn = h("input", { type: "file", accept: "image/*", "aria-label": "Agregar foto" });
+    fileIn.addEventListener("change", async () => {
+      const f = fileIn.files && fileIn.files[0]; fileIn.value = "";
+      if (!f) return;
+      try {
+        const blob = await shrinkImage(f);
+        if (!blob) throw new Error("sin imagen");
+        if (d.preview) URL.revokeObjectURL(d.preview);
+        d.blob = blob; d.preview = URL.createObjectURL(blob); showPreview();
+      } catch { toast("No se pudo leer esa foto. Prueba con otra."); }
+    });
+
+    const saveBtn = h("button", { class: "btn-primary", type: "submit" }, "🎁 Guardar deseo");
+    const form = h("form", { class: "box", autocomplete: "off", novalidate: true, onsubmit: async (e) => {
+      e.preventDefault();
+      const rawLink = linkIn.value.trim();
+      const link = rawLink ? normalizeLink(rawLink) : null;
+      const description = descIn.value.trim() || null;
+      if (rawLink && !link) { toast("Ese link no parece válido. Revísalo."); linkIn.focus(); return; }
+      if (!link && !description && !d.blob) { toast("Escribe un link, una descripción o sube una foto."); return; }
+      saveBtn.disabled = true; saveBtn.textContent = "Guardando…";
+      try {
+        await store.addWish(p.id, { link, description, blob: d.blob });
+        if (d.preview) URL.revokeObjectURL(d.preview);
+        drafts.delete(p.id);
+        document.activeElement && document.activeElement.blur();
+        toast("¡Deseo guardado! 🎄");
+        await refresh();
+      } catch (err) {
+        console.error(err); toast("No se pudo guardar. Intenta otra vez.");
+        saveBtn.disabled = false; saveBtn.textContent = "🎁 Guardar deseo";
+      }
+    } },
+      h("h3", null, "Agregar un deseo"),
+      h("p", { class: "hint" }, "Puedes poner link, descripción, foto, o solo una de las tres."),
+      linkIn, descIn,
+      h("div", { class: "file-pick btn btn-soft" }, "📷 Agregar foto", fileIn),
+      preview, saveBtn);
+
+    const nameIn = h("input", { type: "text", maxlength: "60" }); nameIn.value = p.name;
+    const nameBox = h("form", { class: "box", autocomplete: "off", onsubmit: (e) => {
+      e.preventDefault();
+      const name = nameIn.value.trim();
+      if (!name) { toast("El nombre no puede quedar vacío."); return; }
+      if (name === p.name) return;
+      document.activeElement && document.activeElement.blur();
+      act(() => store.renamePerson(p.id, name), "Nombre actualizado");
+    } },
+      h("h3", null, "Nombre"), nameIn,
+      h("button", { class: "btn-soft", type: "submit" }, "Guardar nombre"));
+
+    const done = h("div", { class: "done-row" },
+      h("button", { class: "btn-danger", type: "button", onclick: async () => {
+        const msg = wishes.length
+          ? `¿Eliminar a ${p.name} y sus ${wishes.length} deseo(s)? Esto no se puede deshacer.`
+          : `¿Eliminar a ${p.name} de la lista?`;
+        if (await confirmBox(msg, "Sí, eliminar", true)) {
+          editing.delete(p.id); drafts.delete(p.id);
+          act(() => store.deletePerson(p.id, wishes.map((w) => w.photo_path).filter((x) => x && !x.startsWith("data:"))), "Persona eliminada");
+        }
+      } }, "Eliminar persona"),
+      h("button", { class: "btn-ok", type: "button", onclick: () => { editing.delete(p.id); render(); } }, "✓ Listo"));
+
+    return h("div", { class: "edit-zone" }, form, nameBox, done);
+  }
+
+  function openPhoto(src) { $("#photoBig").src = src; $("#photoDlg").showModal(); }
+  $("#photoClose").onclick = () => $("#photoDlg").close();
+  $("#photoDlg").addEventListener("click", (e) => { if (e.target.id === "photoDlg") $("#photoDlg").close(); });
+
+  // ---------- agregar persona ----------
+  $("#addPerson").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = $("#newName");
+    const name = input.value.trim().replace(/\s+/g, " ");
+    if (!name) { input.focus(); return; }
+    const exists = data.people.find((p) => p.name.localeCompare(name, "es", { sensitivity: "base" }) === 0);
+    if (exists) {
+      toast(`${exists.name} ya está en la lista`);
+      document.getElementById("p-" + exists.id)?.scrollIntoView({ behavior: "smooth" });
+      return;
+    }
+    const maxIdx = data.people.reduce((m, p) => Math.max(m, p.color_index), -1);
+    input.value = ""; input.blur();
+    await act(() => store.addPerson(name, maxIdx + 1), `${name} agregado 🎉`);
+    const added = data.people.find((p) => p.name === name);
+    if (added) document.getElementById("p-" + added.id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+
+  // ---------- inicio ----------
+  const year = new Date().getFullYear();
+  document.querySelector("#title .year").textContent = year;
+  if (CFG.titulo) document.querySelector("#title").firstChild.textContent = CFG.titulo + " ";
+  document.title = `${CFG.titulo || "Intercambio Navideño"} ${year}`;
+
+  if (configured && window.supabase) {
+    store = supabaseStore();
+    store.subscribe(() => refresh());
+  } else {
+    store = demoStore();
+    setBanner(configured
+      ? "No se pudo conectar. Revisa tu internet y recarga la página."
+      : "Modo demostración: lo que agregues se guarda solo en este navegador.", configured);
+  }
+  refresh().then(() => { if (!configured) setBanner("Modo demostración: lo que agregues se guarda solo en este navegador."); });
+  setInterval(() => { if (document.visibilityState === "visible") refresh(); }, 30000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") refresh(); });
+})();
+</script>
+</body>
+</html>
