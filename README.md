@@ -21,4 +21,5 @@ Página sencilla para que la familia ponga sus deseos de regalo (link, descripci
 - Sin contraseñas: cualquiera con el link puede ver y editar.
 - La persona que recibe también ve qué ya se compró (pero no quién lo compró).
 - Mientras `config.js` no tenga los datos de Supabase, la página funciona en **modo demostración** (solo guarda en tu navegador).
+- Si nadie usa el proyecto de Supabase por varios días, el plan gratis puede pausarlo: entra al panel de Supabase y dale *Restore/Resume*.
 - Ideas para v2: sorteo del intercambio.

@@ -217,8 +217,8 @@
 
 <dialog id="giftDlg" class="sheet"><form class="dlg" id="giftForm" autocomplete="off" novalidate>
   <h3 id="giftTitle">Agregar regalo</h3>
+  <textarea id="gDesc" maxlength="500" placeholder="Descripción, talla, color, etc."></textarea>
   <input type="text" id="gLink" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" maxlength="2000" placeholder="Link (opcional)">
-  <textarea id="gDesc" maxlength="500" placeholder="Descripción (ej. talla, color, etc.)"></textarea>
   <div class="photo-row" id="gPhotoRow"></div>
   <div class="btns">
     <button class="btn-ghost" type="button" id="giftCancel">Cancelar</button>
@@ -463,7 +463,12 @@
   let cameFromHome = false;
   const openPerson = (id) => { cameFromHome = true; location.hash = "#/p/" + id; };
   const goHome = () => { if (cameFromHome) history.back(); else location.hash = ""; };
-  window.addEventListener("hashchange", () => { if (!currentId()) cameFromHome = false; render(); window.scrollTo(0, 0); });
+  window.addEventListener("hashchange", () => {
+    if (!currentId()) cameFromHome = false;
+    if (gState) closeGiftForm();
+    document.querySelectorAll("dialog[open]").forEach((d) => d.close());
+    render(); window.scrollTo(0, 0);
+  });
 
   const wishesOf = (pid) => data.wishes.filter((w) => w.person_id === pid).sort((a, b) => a.created_at.localeCompare(b.created_at));
 
@@ -609,6 +614,7 @@
     e.preventDefault();
     const p = personNow(); const name = $("#renameIn").value.trim().replace(/\s+/g, " ");
     if (!p || !name) { toast("El nombre no puede quedar vacío."); return; }
+    if (data.people.some((x) => x.id !== p.id && x.name.localeCompare(name, "es", { sensitivity: "base" }) === 0)) { toast(`${name} ya está en la lista`); return; }
     $("#renameDlg").close();
     if (name !== p.name) act(() => store.renamePerson(p.id, name), "Nombre actualizado");
   });
@@ -653,12 +659,18 @@
   if (CFG.titulo) $("#title").firstChild.textContent = CFG.titulo + " ";
   document.title = `${CFG.titulo || "Intercambio Navideño"} ${year}`;
 
-  if (configured && window.supabase) {
+  if (configured && !window.supabase) {
+    setBanner("No se pudo conectar. Revisa tu internet y recarga la página.", true);
+    $("#tiles").replaceChildren(h("div", { class: "empty-home" }, h("button", { class: "btn-light", type: "button", onclick: () => location.reload() }, "Recargar")));
+    $("#addPerson").classList.add("hidden");
+    return;
+  }
+  if (configured) {
     store = supabaseStore();
     store.subscribe(() => refresh());
   } else {
     store = demoStore();
-    setBanner(configured ? "No se pudo conectar. Revisa tu internet y recarga la página." : "Modo demostración: lo que agregues se guarda solo en este navegador.", configured);
+    setBanner("Modo demostración: lo que agregues se guarda solo en este navegador.");
   }
   render();
   refresh();
